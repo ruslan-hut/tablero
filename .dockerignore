@@ -1,0 +1,5 @@
+.git
+/dump
+/data
+/config.yml
+.env*

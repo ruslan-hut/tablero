@@ -1,0 +1,124 @@
+{{define "base" -}}
+<!doctype html>
+<html lang="{{or .Lang "ru"}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{if .Title}}{{.Title}} · {{end}}programmer.com.ua</title>
+<meta name="description" content="{{.Description}}">
+{{- with .Verification}}
+<meta name="google-site-verification" content="{{.}}">
+{{- end}}
+{{- if .NoIndex}}
+<meta name="robots" content="noindex">
+{{- end}}
+{{- with .Canonical}}
+<link rel="canonical" href="{{.}}">
+{{- end}}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="programmer.com.ua" href="/feed/">
+{{- with .Feed}}
+<link rel="alternate" type="application/rss+xml" title="{{$.Title}}" href="{{.}}">
+{{- end}}
+<meta property="og:site_name" content="programmer.com.ua">
+<meta property="og:locale" content="{{if eq .Lang "en"}}en_US{{else}}ru_RU{{end}}">
+<meta property="og:type" content="{{.OGType}}">
+<meta property="og:title" content="{{if .Title}}{{.Title}}{{else}}programmer.com.ua{{end}}">
+<meta property="og:description" content="{{.Description}}">
+{{- with .Canonical}}
+<meta property="og:url" content="{{.}}">
+{{- end}}
+<meta property="og:image" content="{{.Image}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{if .Title}}{{.Title}}{{else}}programmer.com.ua{{end}}">
+<meta name="twitter:description" content="{{.Description}}">
+<meta name="twitter:image" content="{{.Image}}">
+{{- with .JSONLD}}
+<script type="application/ld+json">{{.}}</script>
+{{- end}}
+<script>{{themeScript}}</script>
+<link rel="preload" href="/static/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{static "term.css"}}">
+<script src="{{static "term.js"}}" defer></script>
+{{- with .GA4}}
+<script src="{{static "ga.js"}}" data-id="{{.}}" defer></script>
+{{- end}}
+</head>
+<body>
+<a class="skip" href="#main">к содержимому</a>
+<div class="frame">
+<header class="top">
+<a class="prompt" href="/">dev@localhost:{{.Path}}$</a>
+<nav class="nav" aria-label="Разделы">
+{{- range nav}}
+<a href="{{.Href}}" data-key="{{.Key}}"{{if eq .Section $.Section}} aria-current="page"{{end}}>[{{.Key}}] {{.Name}}</a>
+{{- end}}
+</nav>
+<a class="qk" id="qk" href="/search" title="Поиск" aria-keyshortcuts="Meta+K Control+K">[ <span id="qk-key">⌘K</span> ] <span class="qk-label">grep</span></a>
+{{- if .Accounts}}
+{{- with .User}}<a class="who" href="/account/" aria-label="Учётная запись">~{{.Name}}</a>{{else}}<a class="who" href="/login/">login</a>{{end}}
+{{- end}}
+<button type="button" class="theme" id="theme" hidden>[ dark ]</button>
+</header>
+<main id="main" class="grid {{block "layout" .}}one{{end}}">
+{{template "content" .}}
+</main>
+{{if ne .Section "home"}}<div class="cmdbar">{{template "cmd" .}}</div>{{end}}
+<footer class="status">
+<span>{{.Stats.Posts}} posts</span><span>{{.Stats.FirstYear}}–{{.Stats.LastYear}}</span><span>{{.Stats.Projects}} projects</span><span>{{.Stats.Files}} files</span>
+{{- if .GA4}}
+<a class="consent-open" id="consent-open" href="{{if eq .Lang "en"}}/privacy/en/{{else}}/privacy/{{end}}">{{if eq .Lang "en"}}cookie settings{{else}}настройки cookie{{end}}</a>
+{{- end}}
+<span class="msg" id="status" role="status" aria-live="polite">-- NORMAL --</span>
+</footer>
+</div>
+{{- if .GA4}}
+{{template "consent" .}}
+{{- end}}
+{{template "quick"}}
+</body>
+</html>
+{{- end}}
+
+{{define "cmd" -}}
+<section class="sec panel cmd" aria-label="Командная строка">
+<form action="/search" method="get" role="search" id="cmdform" data-projects="{{projectSlugs}}">
+<label for="cmd">$</label>
+<input id="cmd" name="q" type="text" placeholder="grep multipart" autocomplete="off" spellcheck="false" autocapitalize="off">
+</form>
+<p class="hint">ls · cd · cat · grep · theme · help — или просто кликайте</p>
+</section>
+{{- end}}
+
+
+{{define "quick" -}}
+<dialog class="qs" id="qs" aria-labelledby="qs-label">
+<form class="qs-form" action="/search" method="get" role="search">
+<label for="qs-q" id="qs-label">$ grep</label>
+<input id="qs-q" name="q" type="text" role="combobox" aria-expanded="true" aria-controls="qs-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="статьи, проекты, новости">
+</form>
+<div class="qs-list" id="qs-list" role="listbox" aria-label="Результаты поиска"></div>
+<p class="qs-foot"><span id="qs-n" role="status" aria-live="polite"></span><span class="dim qs-keys">↑↓ выбор · Enter открыть · <span id="qs-mod">⌘</span>Enter в новой вкладке · Esc закрыть</span> <a id="qs-all" href="/search">показать все →</a></p>
+</dialog>
+{{- end}}
+
+{{define "consent" -}}
+{{if eq .Lang "en" -}}
+<section class="consent" id="consent" aria-label="Cookies" hidden>
+<p>The site can count visits with Google Analytics — only if you agree. Advertising signals are always off. <a href="/privacy/en/">Privacy policy</a></p>
+<p class="consent-btns"><button type="button" data-consent="granted">Accept</button><button type="button" data-consent="denied">Decline</button></p>
+</section>
+{{- else -}}
+<section class="consent" id="consent" aria-label="Cookie" hidden>
+<p>Сайт может считать посещения через Google Analytics — только с вашего согласия. Рекламные сигналы всегда выключены. <a href="/privacy/">Политика конфиденциальности</a></p>
+<p class="consent-btns"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</section>
+{{- end}}
+{{- end}}
+
+{{define "discuss" -}}
+{{with telegram}}<p class="dim discuss">$ discuss → <a href="{{.}}" rel="noopener">Telegram</a></p>{{end}}
+{{- end}}

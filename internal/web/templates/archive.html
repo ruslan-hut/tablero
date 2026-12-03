@@ -1,0 +1,26 @@
+{{define "layout"}}two{{end}}
+{{define "content" -}}
+{{with .Data}}
+<div class="col">
+<section class="sec">
+<h1>$ ls archive/</h1>
+<ul class="rows count">
+{{- range .Categories}}
+<li><a href="/archive/{{.Slug}}/">{{.Name}}</a><span class="num dim">{{.Count}}</span></li>
+{{- end}}
+</ul>
+<p class="dim"># статья может быть в нескольких рубриках · <a href="/archive/tag/">теги ({{.Tags}})</a>{{range .Pages}} · <a href="{{.Path}}">{{.Title}}</a>{{end}} · <a href="/feed/">rss</a></p>
+</section>
+</div>
+<div class="col">
+<section class="sec">
+<h2>$ ls archive/ | cut -c1-4 | uniq -c</h2>
+<ul class="rows count">
+{{- range .Years}}
+<li><a href="/{{.Year}}/">{{.Year}}</a><span class="num dim">{{.Count}}</span></li>
+{{- end}}
+</ul>
+</section>
+</div>
+{{end}}
+{{- end}}

@@ -1,0 +1,25 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+<h1>$ ls -l files/ <span class="dim">— {{.Total}} {{plural .Total "файл" "файла" "файлов"}}</span></h1>
+<p class="dim"># доступ: <span class="acc">public</span> — всем, <span class="acc">registered</span> — после <a href="/register/">регистрации</a>, <span class="acc">simple</span> — со специальным доступом к «Простому учету»; sha256 — для проверки скачанного, клик копирует полное значение</p>
+{{- if not .Groups}}
+<p class="dim">пока пусто</p>
+{{- end}}
+{{- range .Groups}}
+<h2>{{.Name}}/</h2>
+<div class="scroll">
+<table class="files">
+<thead><tr><th scope="col">дата</th><th scope="col" class="num">размер</th><th scope="col">версия</th><th scope="col">доступ</th><th scope="col">файл</th><th scope="col">описание</th></tr></thead>
+<tbody>
+{{- range .Files}}
+<tr id="{{.Anchor}}"><td class="dim">{{.Date}}</td><td class="num dim">{{size .Size}}</td><td class="dim">{{or .Version "—"}}</td><td class="acc">{{.Access}}</td>
+<td>{{template "filelink" .}}<br><span class="dim">{{.Path}}</span><br><span class="dim">sha256</span> {{template "sha" .SHA256}}</td><td>{{.Description}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
+{{end}}
+{{- end}}

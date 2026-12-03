@@ -1,0 +1,28 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+<h1>$ grep -ri {{printf "%q" .Q}} ~/{{with .Result}}{{if .Total}} <span class="dim">— {{.Total}} {{plural .Total "совпадение" "совпадения" "совпадений"}}</span>{{end}}{{end}}</h1>
+{{- if not .Q}}
+<p>Введите текст: <span class="kbd">grep multipart</span> в командной строке или в поле ниже. Ищет по статьям, проектам и новостям.</p>
+{{- else if not .Result.Hits}}
+<p class="err">grep: {{.Q}}: ничего не найдено</p>
+<p>Попробуйте другое слово или загляните в <a href="/archive/">рубрики</a> и <a href="/archive/tag/">теги</a>.</p>
+{{- else}}
+<ul class="list grep">
+{{- range .Result.Hits}}
+<li>
+<p><a href="{{.URL}}" class="strong">{{.Path}}</a>{{if not .Date.IsZero}} <time class="dim" datetime="{{date .Date}}">{{date .Date}}</time>{{end}}</p>
+<p class="sub">{{.Title}}</p>
+{{- range .Lines}}
+<p class="sub line"><span class="dim">{{.N}}:</span> {{.Text}}</p>
+{{- end}}
+</li>
+{{- end}}
+</ul>
+{{- if or .Prev .Next}}
+<p class="pager">{{with .Prev}}<a href="{{.}}" rel="prev">← назад</a>{{end}} <span class="dim">стр. {{.Result.Page}} из {{.Result.Pages}}</span> {{with .Next}}<a href="{{.}}" rel="next">дальше →</a>{{end}}</p>
+{{- end}}
+{{- end}}
+</section>
+{{end}}
+{{- end}}

@@ -1,0 +1,16 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+<h1>$ ls archive{{.Path}} <span class="dim">— {{len .Posts}}</span></h1>
+{{- if .Months}}
+<ul class="rows count">
+{{- range .Months}}
+<li><a href="{{.Path}}">{{printf "%04d-%02d" .Year .Month}}</a><span class="num dim">{{len .Posts}}</span></li>
+{{- end}}
+</ul>
+{{- end}}
+{{template "posts" .Posts}}
+<p>{{if .Month}}<a href="/{{.Year}}/">cd ..</a>{{else}}<a href="/archive/">cd ..</a>{{end}}</p>
+</section>
+{{end}}
+{{- end}}

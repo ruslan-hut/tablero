@@ -1,0 +1,45 @@
+{{define "layout"}}two{{end}}
+{{define "content" -}}
+{{with .Data}}
+<h1 class="vh">programmer.com.ua — хаб разработок</h1>
+<div class="col">
+<section class="sec" id="projects">
+<h2>$ ls -l ~/projects</h2>
+<ul class="rows k9">
+{{- range .Projects}}
+<li><span class="dim">{{.Kind}}/</span><a href="/projects/{{.Slug}}/">{{.Slug}}</a></li>
+{{- end}}
+</ul>
+</section>
+<section class="sec" id="news">
+<h2>$ tail -n 5 news.log</h2>
+{{- if not .News}}
+<p class="dim">пока пусто</p>
+{{- end}}
+<ul class="rows k11">
+{{- range .News}}
+<li><time class="dim" datetime="{{date .Date}}">{{date .Date}}</time><a href="{{.URL}}">{{.Title}}</a></li>
+{{- end}}
+</ul>
+</section>
+</div>
+<div class="col">
+<section class="sec grow" id="archive">
+<h2>$ cat archive/index</h2>
+<ul class="rows count">
+{{- range .TopCategories}}
+<li><a href="/archive/{{.Slug}}/">{{.Name}}</a><span class="num dim">{{.Count}}</span></li>
+{{- end}}
+{{- if .MoreCategories}}
+<li><a class="dim" href="/archive/">… ещё {{.MoreCategories}} {{plural .MoreCategories "рубрика" "рубрики" "рубрик"}}</a><span></span></li>
+{{- end}}
+</ul>
+</section>
+<section class="sec" id="files">
+<h2>$ du -sh files/</h2>
+<p><a class="strong" href="/files/">{{.Files}} {{plural .Files "файл" "файла" "файлов"}}</a> <span class="dim">— конфигурации 1С, обработки, утилиты</span></p>
+</section>
+{{template "cmd" $}}
+</div>
+{{end}}
+{{- end}}

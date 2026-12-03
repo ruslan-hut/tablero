@@ -1,0 +1,71 @@
+# Local stand of the old WordPress site, for the export. 127.0.0.1:8081 only.
+#   docker compose -f compose.wp.yml up -d     # the first run imports the newest dump/backup/*.sql[.gz] (WP_SQL=<file> for a specific one)
+#   docker compose -f compose.wp.yml down -v   # remove it with the database
+# Databases: wp is the stand (search-replace to localhost), wp_orig is the backup as is, for SQL exports.
+
+name: tablero-wp
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: wp
+  WORDPRESS_DB_PASSWORD: wp
+  WORDPRESS_DB_NAME: wp
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_HOME', 'http://localhost:8081');
+    define('WP_SITEURL', 'http://localhost:8081');
+    define('WP_ENVIRONMENT_TYPE', 'local');
+    define('WP_HTTP_BLOCK_EXTERNAL', true);
+    define('DISABLE_WP_CRON', true);
+    define('AUTOMATIC_UPDATER_DISABLED', true);
+    define('WP_AUTO_UPDATE_CORE', false);
+    define('DISALLOW_FILE_MODS', true);
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+      - ./tools/wpstand/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+
+  wordpress:
+    image: wordpress:7.1-php8.3-apache
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8081:80"
+    environment: *wp-env
+    volumes:
+      - wp:/var/www/html
+      - ./tools/wpstand/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./dump/backup/site/wp-content/uploads:/var/www/html/wp-content/uploads:ro
+
+  setup:
+    image: wordpress:cli-2.12-php8.3
+    user: "33:33"
+    depends_on:
+      db: { condition: service_healthy }
+      wordpress: { condition: service_started }
+    environment:
+      <<: *wp-env
+      WP_SQL: ${WP_SQL:-}
+    volumes:
+      - wp:/var/www/html
+      - ./tools/wpstand/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./tools/wpstand/setup.sh:/setup.sh:ro
+      - ./dump/backup:/backup:ro
+      - ./dump/stand:/out
+    command: ["sh", "/setup.sh"]
+    restart: "no"
+
+volumes:
+  db:
+  wp:

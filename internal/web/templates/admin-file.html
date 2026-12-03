@@ -1,0 +1,93 @@
+{{define "layout"}}two{{end}}
+{{define "content" -}}
+{{with .Data}}
+{{$f := .File}}
+<div class="col">
+<section class="sec">
+{{template "adminnav" .}}
+<h1>$ stat {{$f.Path}}</h1>
+{{template "flash" .}}
+<dl class="rows k11">
+<dt class="dim">адрес</dt><dd><a href="{{$f.Href}}" download>{{$f.Href}}</a></dd>
+<dt class="dim">размер</dt><dd>{{size $f.Size}} <span class="dim">({{$f.Size}} B)</span></dd>
+<dt class="dim">sha256</dt><dd>{{template "sha" $f.SHA256}}</dd>
+<dt class="dim">дата</dt><dd>{{$f.Date}}</dd>
+<dt class="dim">wp_id</dt><dd>{{or $f.WPID "—"}}</dd>
+{{- range .Moved}}
+<dt class="dim">был</dt><dd>/files/{{.Path}} <span class="dim">→ 301</span>{{range .Refs}}<br><span class="dim">упоминается: {{.}}</span>{{end}}</dd>
+{{- end}}
+</dl>
+</section>
+<section class="sec">
+<h2>$ grep {{$f.Path}} downloads.log</h2>
+{{- if not .Downloads}}
+<p class="dim">скачиваний защищённого файла нет (журнал хранится 90 дней, public не пишется)</p>
+{{- else}}
+<div class="scroll">
+<table class="adm">
+<thead><tr><th scope="col">время, UTC</th><th scope="col">пользователь</th></tr></thead>
+<tbody>
+{{- range .Downloads}}<tr><td class="dim">{{when .At}}</td><td><a href="/admin/users/{{.UserID}}/">{{.Email}}</a></td></tr>{{end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
+</div>
+<div class="col">
+<section class="sec">
+<h2>$ vi manifest.json</h2>
+<form class="form" method="post" action="/admin/files/update/">
+{{template "guard" .Guard}}
+<input type="hidden" name="path" value="{{$f.Path}}">
+<label for="title">название</label>
+<input id="title" name="title" type="text" required maxlength="200" value="{{$f.Title}}">
+<label for="group">группа</label>
+<input id="group" name="group" type="text" maxlength="100" value="{{$f.Group}}">
+<label for="version">версия</label>
+<input id="version" name="version" type="text" maxlength="50" value="{{$f.Version}}">
+<label for="description">описание</label>
+<input id="description" name="description" type="text" maxlength="500" value="{{$f.Description}}">
+<label for="access">доступ</label>
+<select id="access" name="access">{{range .Levels}}<option value="{{.}}"{{if eq . $f.Access}} selected{{end}}>{{.}}</option>{{end}}</select>
+<button type="submit">[ сохранить ]</button>
+</form>
+</section>
+<section class="sec">
+<h2>$ cp new {{$f.Path}}</h2>
+<p class="dim">Заменить содержимое (до {{size .MaxBytes}}): описание остаётся, дата — сегодняшняя, размер и sha256 пересчитываются.</p>
+<form class="form" method="post" action="/admin/files/upload/" enctype="multipart/form-data">
+{{template "guard" .Guard}}
+<input type="hidden" name="path" value="{{$f.Path}}">
+<input type="hidden" name="overwrite" value="1">
+<label for="nversion">новая версия (пусто — прежняя)</label>
+<input id="nversion" name="version" type="text" maxlength="50">
+<label for="file">файл</label>
+<input id="file" name="file" type="file" required>
+<button type="submit">[ заменить ]</button>
+</form>
+</section>
+<section class="sec">
+<h2>$ mv {{$f.Path}}</h2>
+<p class="dim">Новый путь — новый адрес /files/&lt;путь&gt;. Прежний отвечает 301, /?wpfb_dl и files: у проектов продолжают вести на файл; ссылки в контенте не меняются.</p>
+<form class="form" method="post" action="/admin/files/rename/">
+{{template "guard" .Guard}}
+<input type="hidden" name="path" value="{{$f.Path}}">
+<label for="to">новый путь</label>
+<input id="to" name="to" type="text" required maxlength="200" value="{{with .Form}}{{.Get "to"}}{{else}}{{$f.Path}}{{end}}" autocomplete="off" spellcheck="false">
+<button type="submit">[ переименовать ]</button>
+</form>
+</section>
+<section class="sec">
+<h2>$ rm</h2>
+<form class="form" method="post" action="/admin/files/delete/">
+{{template "guard" .Guard}}
+<input type="hidden" name="path" value="{{$f.Path}}">
+<p class="dim">Адрес начнёт отвечать 404. Восстановить можно только повторной загрузкой.</p>
+<label class="check"><input type="checkbox" name="sure" value="1" required> да, удалить файл</label>
+<button type="submit" class="danger">[ удалить ]</button>
+</form>
+</section>
+</div>
+{{end}}
+{{- end}}

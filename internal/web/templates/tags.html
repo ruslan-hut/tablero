@@ -1,0 +1,11 @@
+{{define "content" -}}
+<section class="sec">
+<h1>$ ls archive/tag/ <span class="dim">— {{len .Data}}</span></h1>
+<ul class="rows count cols">
+{{- range .Data}}{{if .Count}}
+<li><a href="/archive/tag/{{.Slug}}/">{{.Name}}</a><span class="num dim">{{.Count}}</span></li>
+{{- end}}{{end}}
+</ul>
+<p><a href="/archive/">cd ..</a></p>
+</section>
+{{- end}}

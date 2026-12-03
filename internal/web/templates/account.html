@@ -1,0 +1,48 @@
+{{define "layout"}}two{{end}}
+{{define "content" -}}
+{{with .Data}}
+{{$u := .User}}
+<div class="col">
+<section class="sec">
+<h1>$ id</h1>
+{{template "flash" .}}
+<dl class="rows k11">
+<dt class="dim">email</dt><dd>{{$u.Email}}</dd>
+<dt class="dim">статус</dt><dd>{{if $u.Confirmed}}подтверждён{{else}}не подтверждён{{end}}</dd>
+<dt class="dim">с</dt><dd>{{date $u.CreatedAt}}</dd>
+<dt class="dim">доступ</dt><dd>{{if .Access}}<span class="strong">simple</span> до {{date $u.AccessUntil}}{{else if not $u.AccessUntil.IsZero}}закончился {{date $u.AccessUntil}}{{else}}обычный{{end}}</dd>
+</dl>
+<p class="dim">Специальный доступ к полной версии «Простого учета» выдаёт администратор: support собачка programmer.com.ua.</p>
+<form method="post" action="/logout/">
+{{template "guard" .Guard}}
+<button type="submit">[ выйти ]</button>
+</form>
+</section>
+</div>
+<div class="col">
+<section class="sec">
+<h2>$ passwd</h2>
+<form class="form" method="post" action="/account/password/">
+{{template "guard" .Guard}}
+<input type="text" name="username" value="{{$u.Email}}" autocomplete="username" hidden>
+<label for="old">текущий пароль</label>
+<input id="old" name="old" type="password" autocomplete="current-password" required maxlength="72">
+<label for="new">новый пароль</label>
+<input id="new" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+<button type="submit">[ сменить пароль ]</button>
+</form>
+</section>
+<section class="sec">
+<h2>$ userdel</h2>
+<p>Удаление стирает email, пароль и журнал скачиваний. Восстановить нельзя.</p>
+<form class="form" method="post" action="/account/delete/">
+{{template "guard" .Guard}}
+<label for="delpw">пароль</label>
+<input id="delpw" name="password" type="password" autocomplete="current-password" required maxlength="72">
+<label class="check"><input type="checkbox" name="sure" value="1" required> да, удалить учётную запись</label>
+<button type="submit" class="danger">[ удалить ]</button>
+</form>
+</section>
+</div>
+{{end}}
+{{- end}}

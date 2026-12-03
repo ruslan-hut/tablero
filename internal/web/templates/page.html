@@ -1,0 +1,14 @@
+{{define "content" -}}
+{{with .Data.Page}}
+<article class="sec post">
+<header class="post-head">
+<h1 class="post-title">{{.Title}}</h1>
+<p class="dim"><time datetime="{{date .Updated}}">{{date .Updated}}</time>
+{{- range $.Data.Alternates}} · <a href="{{.Path}}" hreflang="{{.Lang}}" lang="{{.Lang}}">{{.Title}}</a>{{end}}</p>
+</header>
+<div class="prose">
+{{.Body}}
+</div>
+</article>
+{{end}}
+{{- end}}

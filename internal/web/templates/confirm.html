@@ -1,0 +1,14 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec auth">
+<h1>$ confirm</h1>
+{{template "flash" .}}
+<p>Подтвердите email, чтобы закончить регистрацию.</p>
+<form class="form" method="post" action="/confirm/">
+{{template "guard" .Guard}}
+<input type="hidden" name="t" value="{{.Token}}">
+<button type="submit">[ подтвердить email ]</button>
+</form>
+</section>
+{{end}}
+{{- end}}

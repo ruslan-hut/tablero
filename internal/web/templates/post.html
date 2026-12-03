@@ -1,0 +1,23 @@
+{{define "content" -}}
+{{with .Data}}
+<article class="sec post">
+<p class="dim">$ cat {{.Slug}}.md</p>
+<header class="post-head">
+<h1 class="post-title">{{.Title}}</h1>
+<p class="dim"><time datetime="{{.Date.Format "2006-01-02T15:04:05Z07:00"}}">{{date .Date}}</time>
+{{- range .Categories}} · <a href="/archive/{{.}}/">{{category .}}</a>{{end}}</p>
+</header>
+<div class="prose">
+{{- if and .Image (not (contains .Body .Image))}}
+<p><img src="{{.Image}}" alt=""></p>
+{{- end}}
+{{.Body}}
+</div>
+{{- if .Tags}}
+<p class="dim tags"># {{range $i, $t := .Tags}}{{if $i}}, {{end}}<a href="/archive/tag/{{$t}}/">{{tag $t}}</a>{{end}}</p>
+{{- end}}
+{{- template "discuss"}}
+<p><a href="/{{.Date.Year}}/">cd ..</a></p>
+</article>
+{{end}}
+{{- end}}

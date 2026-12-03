@@ -1,0 +1,46 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+{{template "adminnav" .}}
+<h1>$ ls -l files/ <span class="dim">— {{len .Files}}</span></h1>
+{{template "flash" .}}
+{{- if not .Files}}
+<p class="dim">пока пусто</p>
+{{- else}}
+<div class="scroll">
+<table class="adm">
+<thead><tr><th scope="col">дата</th><th scope="col" class="num">размер</th><th scope="col">доступ</th><th scope="col">версия</th><th scope="col">путь</th><th scope="col">название</th></tr></thead>
+<tbody>
+{{- range .Files}}
+<tr><td class="dim">{{.Date}}</td><td class="num dim">{{size .Size}}</td><td class="acc">{{.Access}}</td><td class="dim">{{or .Version "—"}}</td>
+<td><a href="/admin/files/edit/?p={{.Path}}">{{.Path}}</a></td><td>{{.Title}}{{with .Group}} <span class="dim">· {{.}}</span>{{end}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
+<section class="sec">
+<h2>$ install</h2>
+<p class="dim">Новый файл до {{size .MaxBytes}}. Путь — адрес скачивания /files/&lt;путь&gt;; пустой — имя файла. Заменить содержимое существующего — на его странице.</p>
+<form class="form" method="post" action="/admin/files/upload/" enctype="multipart/form-data">
+{{template "guard" .Guard}}
+<label for="path">путь</label>
+<input id="path" name="path" type="text" placeholder="conf/simple.cf" maxlength="200" value="{{with .Form}}{{.Get "path"}}{{end}}" autocomplete="off" spellcheck="false">
+<label for="title">название</label>
+<input id="title" name="title" type="text" maxlength="200" value="{{with .Form}}{{.Get "title"}}{{end}}">
+<label for="group">группа</label>
+<input id="group" name="group" type="text" placeholder="Конфигурации" maxlength="100" value="{{with .Form}}{{.Get "group"}}{{end}}">
+<label for="version">версия</label>
+<input id="version" name="version" type="text" maxlength="50" value="{{with .Form}}{{.Get "version"}}{{end}}">
+<label for="description">описание</label>
+<input id="description" name="description" type="text" maxlength="500" value="{{with .Form}}{{.Get "description"}}{{end}}">
+<label for="access">доступ</label>
+<select id="access" name="access">{{range .Levels}}<option value="{{.}}"{{if eq . "registered"}} selected{{end}}>{{.}}</option>{{end}}</select>
+<label for="file">файл</label>
+<input id="file" name="file" type="file" required>
+<button type="submit">[ загрузить ]</button>
+</form>
+</section>
+{{end}}
+{{- end}}

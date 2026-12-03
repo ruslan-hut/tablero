@@ -1,0 +1,10 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec auth">
+<h1>$ {{.Cmd}}</h1>
+{{template "flash" .}}
+{{range .Text}}<p>{{.}}</p>{{end}}
+<p><a href="{{or .Back "/"}}">{{or .BackText "cd ~"}}</a>{{with .Extra}} · <a href="{{.}}">{{$.Data.ExtraText}}</a>{{end}}</p>
+</section>
+{{end}}
+{{- end}}

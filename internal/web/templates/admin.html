@@ -1,0 +1,14 @@
+{{define "adminnav" -}}
+<nav class="adm-nav" aria-label="Админка">
+<a href="/admin/users/">[ users ]</a>
+<a href="/admin/files/">[ files ]</a>
+<span class="dim">admin: {{.Admin}}</span>
+<form method="post" action="/admin/logout/">{{template "guard" .Guard}}<button type="submit">[ выйти ]</button></form>
+</nav>
+{{- end}}
+
+{{define "access" -}}
+{{- if eq .Access "active"}}<span class="strong">до {{date .AccessUntil}}</span>
+{{- else if eq .Access "expired"}}<span class="dim">истёк {{date .AccessUntil}}</span>
+{{- else}}<span class="dim">—</span>{{end}}
+{{- end}}

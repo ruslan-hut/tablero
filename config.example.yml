@@ -1,0 +1,39 @@
+# tablero: go run ./cmd/tablero -conf config.yml
+# Secrets: here (config.yml is not in git) or in the environment — TABLERO_JWT_SECRET.
+listen: ":8080"
+public_url: "http://localhost:8080"   # external origin: OAuth issuer, MCP resource, canonical, RSS, sitemap
+hsts: false                           # Strict-Transport-Security; only behind TLS
+telegram: ""                          # discussion link under posts and news; empty hides it
+data_dir: "data"                      # SQLite: admins, OAuth, audit, stats, errors, site users
+
+content:
+  dir: "../tablero-content"           # git clone of tablero-content
+  remote: "origin"                    # empty: no pull/push
+  branch: "main"
+  push: true                          # push after every change; failures retried every minute
+  drafts: false                       # show news with draft: true
+
+auth:
+  jwt_secret: ""                      # empty: /mcp and /oauth are off. openssl rand -hex 32
+  access_ttl: "1h"
+  refresh_ttl: "720h"
+
+mail:                                 # account confirmation and password reset letters
+  from: "programmer.com.ua <noreply@localhost>"
+  dir: ""                             # without smtp.host letters go here as .eml (default <data_dir>/mail)
+  smtp:
+    host: ""                          # local: mailpit from compose.yml (host "localhost", port 1025, tls none)
+    port: 587
+    user: ""
+    password: ""                      # secret: here or TABLERO_SMTP_PASSWORD
+    tls: "starttls"                   # starttls | tls (465) | none (mailpit only)
+
+trust_proxy: false                    # client address from X-Forwarded-For (rate limits), from 127.0.0.1/::1 only
+
+limits:
+  media_bytes: 5242880                # upload_media
+  file_bytes: 52428800                # add_file
+
+analytics:                            # empty: no tag, no banner, CSP as is (local, staging)
+  ga4_id: ""                          # G-XXXXXXXXXX — GA4 behind the consent banner, only on the public_url host
+  gsc_verification: ""                # content of the google-site-verification meta tag (Search Console)

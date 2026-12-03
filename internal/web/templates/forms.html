@@ -1,0 +1,20 @@
+{{define "guard" -}}
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ts" value="{{.Time}}">
+<div class="hp" aria-hidden="true"><label for="website">Это поле не заполняйте</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+{{- end}}
+
+{{define "sha" -}}
+<span class="sha" title="sha256: {{.}}" data-copy="{{.}}">{{slice . 0 12}}…</span>
+{{- end}}
+
+{{define "filelink" -}}
+{{- if .Can}}<a class="strong" href="{{.Href}}" download>{{.Title}}</a>
+{{- else if eq .Need "login"}}<span class="strong">{{.Title}}</span> <a class="dim" href="/login/?m=need&amp;next={{.Href}}">[ войти ]</a>
+{{- else}}<span class="strong">{{.Title}}</span> <a class="dim" href="{{.Href}}">[ нужен доступ ]</a>
+{{- end}}
+{{- end}}
+
+{{define "flash" -}}
+{{with .Notice}}<p class="ok" role="status">{{.}}</p>{{end}}
+{{with .Err}}<p class="err" role="alert">{{.}}</p>{{end}}
+{{- end}}

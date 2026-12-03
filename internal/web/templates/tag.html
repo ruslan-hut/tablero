@@ -1,0 +1,13 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+<h1>$ ls archive/tag/{{.Tag.Slug}}/ <span class="dim">— {{.Tag.Name}}, {{.Tag.Count}}</span></h1>
+{{- if .Posts}}
+{{template "posts" .Posts}}
+{{- else}}
+<p class="dim">статей с этим тегом нет</p>
+{{- end}}
+<p><a href="/archive/tag/">cd ..</a> · <a href="/archive/tag/{{.Tag.Slug}}/feed/">rss</a></p>
+</section>
+{{end}}
+{{- end}}

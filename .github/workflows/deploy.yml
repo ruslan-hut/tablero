@@ -1,0 +1,86 @@
+# Deploys main to production after a green CI run of a push (or by hand), over SSH to the forced-command script
+# deploy/tablero-deploy.sh. Off until the repository variable DEPLOY_ENABLED is 'true'.
+# Secrets: DEPLOY_SSH_KEY (private key), DEPLOY_HOST, DEPLOY_USER, DEPLOY_KNOWN_HOSTS (host key lines).
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' && (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_run' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_repository.full_name == github.repository)
+      )
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://programmer.com.ua
+    env:
+      SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - name: still the tip of main
+        id: tip
+        run: |
+          tip=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | cut -f1)
+          if [ "$tip" = "$SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main moved on to $tip, skipping $SHA"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-go@v6
+        if: steps.tip.outputs.deploy == 'true'
+        with:
+          go-version-file: go.mod
+
+      - name: build linux/amd64
+        id: build
+        if: steps.tip.outputs.deploy == 'true'
+        run: |
+          version=$(git rev-parse --short=7 "$SHA")
+          bin=$(VERSION="$version" deploy/build.sh)
+          sum=$(sha256sum "$bin" | cut -d' ' -f1)
+          printf 'version=%s\nbin=%s\nsum=%s\n' "$version" "$bin" "$sum" >> "$GITHUB_OUTPUT"
+          echo "$bin $sum"
+
+      - name: deploy
+        if: steps.tip.outputs.deploy == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          VERSION: ${{ steps.build.outputs.version }}
+          BIN: ${{ steps.build.outputs.bin }}
+          SUM: ${{ steps.build.outputs.sum }}
+        run: |
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$dir/known_hosts"
+          ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            "$DEPLOY_USER@$DEPLOY_HOST" "$VERSION $SUM" < "$BIN"

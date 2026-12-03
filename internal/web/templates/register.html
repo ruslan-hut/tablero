@@ -1,0 +1,20 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec auth">
+<h1>$ useradd</h1>
+<p>Учётная запись нужна, чтобы скачивать файлы: демо-версию «Простого учета» и обработки 1С. Полная версия — для пользователей со специальным доступом.</p>
+{{template "flash" .}}
+<form class="form" method="post" action="/register/">
+{{template "guard" .Guard}}
+<label for="email">email</label>
+<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="{{.Email}}">
+<label for="password">пароль</label>
+<input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="pw-hint">
+<p class="hint" id="pw-hint">от 8 символов</p>
+<button type="submit">[ зарегистрироваться ]</button>
+</form>
+<p class="dim">На email придёт ссылка для подтверждения. Что хранится и зачем — в <a href="/privacy/">политике конфиденциальности</a>.</p>
+<p class="dim">Уже есть учётная запись? <a href="/login/">login</a></p>
+</section>
+{{end}}
+{{- end}}

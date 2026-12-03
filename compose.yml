@@ -1,0 +1,34 @@
+# Local run. Content is the clone next to the repo (git clone …/tablero-content.git ../tablero-content).
+# The container has no SSH key: commits made through MCP stay in the clone, push them from the host.
+# MCP is on when TABLERO_JWT_SECRET is set (e.g. in .env).
+services:
+  app:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      TABLERO_PUBLIC_URL: http://localhost:8080
+      TABLERO_CONTENT_PUSH: "false"
+      TABLERO_JWT_SECRET: ${TABLERO_JWT_SECRET:-}
+      TABLERO_TELEGRAM: ${TABLERO_TELEGRAM:-}
+      TABLERO_SMTP_HOST: mailpit
+      TABLERO_SMTP_PORT: "1025"
+      TABLERO_SMTP_TLS: none
+    depends_on:
+      - mailpit
+    volumes:
+      - ../tablero-content:/content
+      - data:/data
+
+  # Local mail: every letter the site sends lands here, web UI on http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+volumes:
+  data:

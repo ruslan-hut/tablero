@@ -1,0 +1,13 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+<h1>$ cd {{.Path}}</h1>
+{{- if .Gone}}
+<p class="err">bash: cd: {{.Path}}: страница старого сайта удалена (410)</p>
+{{- else}}
+<p class="err">bash: cd: {{.Path}}: No such file or directory</p>
+{{- end}}
+<p>Попробуйте <a href="/">cd ~</a>, <a href="/archive/">архив</a>, разделы [1]–[5] в шапке или <span class="kbd">grep</span> в командной строке.</p>
+</section>
+{{end}}
+{{- end}}

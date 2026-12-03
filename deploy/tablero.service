@@ -1,0 +1,49 @@
+# /etc/systemd/system/tablero.service — programmer.com.ua (tablero).
+# Binary: /usr/local/bin/tablero → /usr/local/lib/tablero/tablero-<version> (deploy/README.md).
+[Unit]
+Description=tablero — programmer.com.ua
+Documentation=file:///usr/local/lib/tablero/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tablero
+Group=tablero
+ExecStart=/usr/local/bin/tablero -conf /etc/conf/tablero.yml
+WorkingDirectory=/var/lib/tablero
+# git (commits of MCP edits) reads ~/.gitconfig: user, safe.directory for the bare repo.
+Environment=HOME=/var/lib/tablero
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0027
+
+# Hardening. The process writes only its data and the content repo it pushes to.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/tablero
+ProtectHome=tmpfs
+# The bare content origin, when it lives on this host under a hidden home (deploy/README.md); adjust or drop.
+BindPaths=/srv/git/tablero-content.git
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+# no: the bare repo has core.sharedRepository=group, so git push creates object dirs with the
+# setgid bit; with RestrictSUIDSGID=yes that chmod fails with EPERM and every push is rejected.
+RestrictSUIDSGID=no
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

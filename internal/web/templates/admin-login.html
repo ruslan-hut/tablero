@@ -1,0 +1,18 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec auth">
+<h1>$ sudo -i</h1>
+{{template "flash" .}}
+<form class="form" method="post" action="/admin/login/">
+{{template "guard" .Guard}}
+<input type="hidden" name="next" value="{{.Next}}">
+<label for="login">логин администратора</label>
+<input id="login" name="login" type="text" autocomplete="username" required maxlength="32" value="{{.Login}}" autocapitalize="off" spellcheck="false">
+<label for="password">пароль</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+<button type="submit">[ войти ]</button>
+</form>
+<p class="dim">Вход для администраторов сайта. Учётные записи посетителей здесь не действуют.</p>
+</section>
+{{end}}
+{{- end}}

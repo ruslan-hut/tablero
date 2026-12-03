@@ -1,0 +1,2 @@
+CREATE DATABASE IF NOT EXISTS wp_orig CHARACTER SET utf8mb4;
+GRANT ALL ON wp_orig.* TO 'wp'@'%';

@@ -1,0 +1,24 @@
+{{define "content" -}}
+<section class="sec">
+<h1>$ cat news.log</h1>
+{{- if not .Data}}
+<p class="dim">пока пусто</p>
+{{- end}}
+<ul class="list">
+{{- range .Data}}
+<li id="{{.Slug}}">
+<p><time class="dim" datetime="{{date .Date}}">{{date .Date}}</time> <a class="strong" href="{{.URL}}">{{.Title}}</a>{{if .Draft}} <span class="dim">[draft]</span>{{end}}</p>
+<div class="prose sub">
+{{.Body}}
+</div>
+<p class="sub dim">
+{{- if .Project}}<a href="/projects/{{.Project}}/">~/projects/{{.Project}}</a>{{end}}
+{{- if and .Project .Post}} · {{end}}
+{{- with .Post}}{{with post .}}<a href="{{.OldPath}}">{{.Title}}</a>{{end}}{{end}}
+</p>
+{{- template "discuss"}}
+</li>
+{{- end}}
+</ul>
+</section>
+{{- end}}

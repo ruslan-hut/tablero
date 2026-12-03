@@ -1,0 +1,13 @@
+{{define "content" -}}
+<section class="sec">
+<h1>$ ls -l ~/projects</h1>
+{{- range .Data}}
+<h2>{{.Kind}}/ <span class="dim">{{len .Projects}}</span></h2>
+<ul class="ls">
+{{- range .Projects}}
+<li><p><span class="dim">{{.Kind}}/</span><a class="strong" href="/projects/{{.Slug}}/">{{.Slug}}</a> <span class="dim">—</span> {{.Summary}}</p><span class="dim">{{.Status}}</span><span class="dim num">{{.Since}}</span></li>
+{{- end}}
+</ul>
+{{- end}}
+</section>
+{{- end}}

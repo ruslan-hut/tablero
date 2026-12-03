@@ -1,0 +1,9 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+<h1>$ ls archive/{{.Category.Slug}}/ <span class="dim">— {{.Category.Name}}, {{.Category.Count}}</span></h1>
+{{template "posts" .Posts}}
+<p><a href="/archive/">cd ..</a> · <a href="/archive/{{.Category.Slug}}/feed/">rss</a></p>
+</section>
+{{end}}
+{{- end}}

@@ -1,0 +1,18 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec auth">
+<h1>$ login</h1>
+{{template "flash" .}}
+<form class="form" method="post" action="/login/">
+{{template "guard" .Guard}}
+<input type="hidden" name="next" value="{{.Next}}">
+<label for="email">email</label>
+<input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="{{.Email}}">
+<label for="password">пароль</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72">
+<button type="submit">[ войти ]</button>
+</form>
+<p class="dim"><a href="/register/">регистрация</a> · <a href="/reset/">забыли пароль</a></p>
+</section>
+{{end}}
+{{- end}}

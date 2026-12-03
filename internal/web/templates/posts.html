@@ -1,0 +1,7 @@
+{{define "posts" -}}
+<ul class="rows k11">
+{{- range .}}
+<li><time class="dim" datetime="{{date .Date}}">{{date .Date}}</time><a href="{{.OldPath}}">{{.Title}}</a></li>
+{{- end}}
+</ul>
+{{- end}}

@@ -1,0 +1,73 @@
+{{define "layout"}}two{{end}}
+{{define "content" -}}
+{{with .Data}}
+{{$p := .Project}}
+<div class="col">
+<section class="sec">
+<h1>$ cat ~/projects/{{$p.Slug}}/README.md</h1>
+<p class="title">{{$p.Title}}</p>
+<p>{{$p.Summary}}</p>
+<dl class="rows k8">
+<dt class="dim">kind</dt><dd>{{$p.Kind}}</dd>
+<dt class="dim">status</dt><dd>{{$p.Status}}</dd>
+<dt class="dim">since</dt><dd>{{$p.Since}}</dd>
+{{- if $p.Closed}}
+<dt class="dim">source</dt><dd>закрытый</dd>
+{{- end}}
+{{- with $p.Stack}}
+<dt class="dim">stack</dt><dd>{{join . " · "}}</dd>
+{{- end}}
+{{- with $p.Store}}
+<dt class="dim">store</dt><dd><a href="{{.}}" rel="noopener">{{storeName .}}</a></dd>
+{{- end}}
+{{- if not $p.Closed}}
+{{- range $p.Repos}}
+<dt class="dim">git</dt><dd><a href="{{.}}" rel="noopener">{{.}}</a></dd>
+{{- end}}
+{{- end}}
+</dl>
+<div class="prose">
+{{$p.Body}}
+</div>
+{{- with .Files}}
+<h2 id="files">$ ls files/ | grep {{$p.Slug}}</h2>
+<ul class="rows k11">
+{{- range .}}
+<li><span class="acc">{{.Access}}</span><span>{{template "filelink" .}} <span class="dim">{{or .Version ""}} · {{size .Size}}</span></span></li>
+{{- end}}
+</ul>
+<p class="dim"><a href="/files/">все файлы</a></p>
+{{- end}}
+<p><a href="/projects/">cd ..</a></p>
+</section>
+{{- with $p.Images}}
+<section class="sec" id="screenshots">
+<h2>$ ls screenshots/ <span class="dim">{{len .}}</span></h2>
+<ul class="gallery">
+{{- range .}}
+<li><a href="{{.}}"><img src="{{.}}" alt="Скриншот {{$p.Title}}" loading="lazy"></a></li>
+{{- end}}
+</ul>
+</section>
+{{- end}}
+</div>
+<div class="col">
+<section class="sec">
+<h2>$ grep {{$p.Slug}} news.log</h2>
+{{- if .News}}
+<ul class="rows k11">
+{{- range .News}}
+<li><time class="dim" datetime="{{date .Date}}">{{date .Date}}</time><a href="{{.URL}}">{{.Title}}</a></li>
+{{- end}}
+</ul>
+{{- else}}
+<p class="dim">пока пусто</p>
+{{- end}}
+</section>
+<section class="sec">
+<h2>$ ls archive/ | grep {{$p.Slug}} | wc -l → {{len .Posts}}</h2>
+{{template "posts" .Posts}}
+</section>
+</div>
+{{end}}
+{{- end}}

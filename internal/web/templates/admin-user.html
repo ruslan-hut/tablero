@@ -1,0 +1,86 @@
+{{define "layout"}}two{{end}}
+{{define "content" -}}
+{{with .Data}}
+{{$u := .User}}
+<div class="col">
+<section class="sec">
+{{template "adminnav" .}}
+<h1>$ id {{$u.ID}}</h1>
+{{template "flash" .}}
+<dl class="rows k11">
+<dt class="dim">email</dt><dd>{{$u.Email}}</dd>
+<dt class="dim">логин</dt><dd>{{or $u.Login "—"}}</dd>
+<dt class="dim">источник</dt><dd>{{$u.Source}}</dd>
+<dt class="dim">подтверждён</dt><dd>{{if $u.Confirmed}}{{when $u.ConfirmedAt}}{{else}}<span class="err">нет</span>{{end}}</dd>
+<dt class="dim">статус</dt><dd>{{if $u.Disabled}}<span class="err">отключён</span>{{else}}активен{{end}}</dd>
+<dt class="dim">доступ</dt><dd>{{template "access" $u}}</dd>
+<dt class="dim">вход</dt><dd>{{when $u.LastLoginAt}}</dd>
+<dt class="dim">создан</dt><dd>{{when $u.CreatedAt}}</dd>
+</dl>
+</section>
+<section class="sec">
+<h2>$ grep {{$u.ID}} downloads.log</h2>
+{{- if not .Downloads}}
+<p class="dim">скачиваний нет (журнал хранится 90 дней)</p>
+{{- else}}
+<div class="scroll">
+<table class="adm">
+<thead><tr><th scope="col">время, UTC</th><th scope="col">файл</th></tr></thead>
+<tbody>
+{{- range .Downloads}}<tr><td class="dim">{{when .At}}</td><td><a href="/admin/files/edit/?p={{.File}}">{{.File}}</a></td></tr>{{end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
+</div>
+<div class="col">
+<section class="sec">
+<h2>$ chage</h2>
+<form class="form" method="post" action="/admin/users/{{$u.ID}}/grant/">
+{{template "guard" .Guard}}
+<label for="until">спецдоступ «Простой учет» до (включительно, UTC)</label>
+<input id="until" name="until" type="date" required value="{{.Tomorrow}}">
+<button type="submit">[ выдать / продлить ]</button>
+</form>
+{{- if eq $u.Access "active"}}
+<form class="form" method="post" action="/admin/users/{{$u.ID}}/revoke/">
+{{template "guard" .Guard}}
+<button type="submit" class="danger">[ отозвать доступ сейчас ]</button>
+</form>
+{{- end}}
+</section>
+<section class="sec">
+<h2>$ usermod</h2>
+{{- if $u.Disabled}}
+<form class="form" method="post" action="/admin/users/{{$u.ID}}/enable/">
+{{template "guard" .Guard}}
+<button type="submit">[ включить ]</button>
+</form>
+{{- else}}
+<form class="form" method="post" action="/admin/users/{{$u.ID}}/disable/">
+{{template "guard" .Guard}}
+<p class="dim">Вход запрещается, сессии закрываются сразу, спецдоступ не действует.</p>
+<button type="submit" class="danger">[ отключить ]</button>
+</form>
+{{- end}}
+{{- if and (not $u.Confirmed) (not $u.Disabled)}}
+<form class="form" method="post" action="/admin/users/{{$u.ID}}/resend/">
+{{template "guard" .Guard}}
+<button type="submit">[ повторить письмо подтверждения ]</button>
+</form>
+{{- end}}
+</section>
+<section class="sec">
+<h2>$ userdel</h2>
+<p>Удаляет учётную запись, сессии, ссылки и журнал скачиваний. Восстановить нельзя.</p>
+<form class="form" method="post" action="/admin/users/{{$u.ID}}/delete/">
+{{template "guard" .Guard}}
+<label for="confirm">повторите email</label>
+<input id="confirm" name="confirm" type="text" required autocomplete="off" maxlength="254">
+<button type="submit" class="danger">[ удалить ]</button>
+</form>
+</section>
+</div>
+{{end}}
+{{- end}}

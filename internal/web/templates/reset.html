@@ -1,0 +1,27 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec auth">
+<h1>$ passwd</h1>
+{{template "flash" .}}
+{{- if .Token}}
+<form class="form" method="post" action="/reset/">
+{{template "guard" .Guard}}
+<input type="hidden" name="t" value="{{.Token}}">
+<label for="password">новый пароль</label>
+<input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="pw-hint">
+<p class="hint" id="pw-hint">от 8 символов; после смены все входы на других устройствах закроются</p>
+<button type="submit">[ сохранить ]</button>
+</form>
+{{- else}}
+<p>Укажите email учётной записи — придёт ссылка для нового пароля.</p>
+<form class="form" method="post" action="/reset/">
+{{template "guard" .Guard}}
+<label for="email">email</label>
+<input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="{{.Email}}">
+<button type="submit">[ отправить ссылку ]</button>
+</form>
+{{- end}}
+<p class="dim"><a href="/login/">login</a></p>
+</section>
+{{end}}
+{{- end}}

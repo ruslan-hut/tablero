@@ -1,0 +1,33 @@
+{{define "content" -}}
+{{with .Data}}
+<section class="sec">
+{{template "adminnav" .}}
+<h1>$ getent passwd <span class="dim">— {{len .Users}}</span></h1>
+{{template "flash" .}}
+<form class="adm-filter" method="get" action="/admin/users/" role="search">
+<input name="q" type="search" value="{{.Q}}" placeholder="email или логин" aria-label="email или логин" maxlength="100">
+<select name="f" aria-label="фильтр">
+{{- $f := .F}}{{range .Filters}}<option value="{{index . 0}}"{{if eq (index . 0) $f}} selected{{end}}>{{index . 1}}</option>{{end}}
+</select>
+<button type="submit">[ найти ]</button>
+</form>
+{{- if not .Users}}
+<p class="dim">никого</p>
+{{- else}}
+<div class="scroll">
+<table class="adm">
+<thead><tr><th scope="col" class="num">id</th><th scope="col">логин</th><th scope="col">email</th><th scope="col">источник</th><th scope="col">подтверждён</th><th scope="col">доступ</th><th scope="col">последний вход</th><th scope="col">создан</th></tr></thead>
+<tbody>
+{{- range .Users}}
+<tr><td class="num dim">{{.ID}}</td><td>{{or .Login "—"}}</td><td><a href="/admin/users/{{.ID}}/">{{.Email}}</a>{{if .Disabled}} <span class="err">[отключён]</span>{{end}}</td>
+<td class="dim">{{.Source}}</td><td>{{if .Confirmed}}<span class="dim">{{date .ConfirmedAt}}</span>{{else}}<span class="err">нет</span>{{end}}</td>
+<td>{{template "access" .}}</td><td class="dim">{{when .LastLoginAt}}</td><td class="dim">{{date .CreatedAt}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- if ge (len .Users) 500}}<p class="dim">показаны первые 500 — уточните поиск</p>{{end}}
+{{- end}}
+</section>
+{{end}}
+{{- end}}

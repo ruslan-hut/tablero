@@ -1,0 +1,38 @@
+# /etc/conf/tablero.yml (640 root:tablero) — production. Secrets are filled in on the server only:
+#   auth.jwt_secret  — openssl rand -hex 32
+#   mail.smtp.user / password — SMTP login and key of the mail provider
+listen: "127.0.0.1:9890"                 # nginx proxies here (deploy/nginx)
+public_url: "https://programmer.com.ua"
+hsts: true
+telegram: ""                             # discussion link, when the group exists
+data_dir: "/var/lib/tablero"             # tablero.db, files/ (download archive), mail/ (only without smtp)
+trust_proxy: true                        # X-Forwarded-For from the local nginx (127.0.0.1 only)
+
+content:
+  dir: "/var/lib/tablero/content"        # clone of the content origin
+  remote: "origin"
+  branch: "main"
+  push: true
+  drafts: false
+
+auth:
+  jwt_secret: ""                         # SECRET — on the server
+  access_ttl: "1h"
+  refresh_ttl: "720h"
+
+mail:
+  from: "programmer.com.ua <noreply@programmer.com.ua>"
+  smtp:
+    host: "smtp.example.com"
+    port: 587
+    tls: "starttls"
+    user: ""                             # SECRET — SMTP login
+    password: ""                         # SECRET — SMTP key
+
+limits:
+  media_bytes: 5242880                   # upload_media; nginx /mcp allows 80m
+  file_bytes: 52428800                   # add_file
+
+analytics:                               # GA4 only on the public_url host
+  ga4_id: ""                             # G-XXXXXXXXXX, GA4 stream of programmer.com.ua
+  gsc_verification: ""                   # google-site-verification meta tag content
