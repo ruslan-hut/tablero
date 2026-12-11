@@ -11,20 +11,7 @@
 {{- end}}
 </ul>
 </section>
-<section class="sec" id="news">
-<h2>$ tail -n 5 news.log</h2>
-{{- if not .News}}
-<p class="dim">пока пусто</p>
-{{- end}}
-<ul class="rows k11">
-{{- range .News}}
-<li><time class="dim" datetime="{{date .Date}}">{{date .Date}}</time><a href="{{.URL}}">{{.Title}}</a></li>
-{{- end}}
-</ul>
-</section>
-</div>
-<div class="col">
-<section class="sec grow" id="archive">
+<section class="sec" id="archive">
 <h2>$ cat archive/index</h2>
 <ul class="rows count">
 {{- range .TopCategories}}
@@ -32,6 +19,19 @@
 {{- end}}
 {{- if .MoreCategories}}
 <li><a class="dim" href="/archive/">… ещё {{.MoreCategories}} {{plural .MoreCategories "рубрика" "рубрики" "рубрик"}}</a><span></span></li>
+{{- end}}
+</ul>
+</section>
+</div>
+<div class="col">
+<section class="sec grow" id="news">
+<h2>$ tail -n 5 news.log</h2>
+{{- if not .News}}
+<p class="dim">пока пусто</p>
+{{- end}}
+<ul class="rows k11">
+{{- range .News}}
+<li><time class="dim" datetime="{{date .Date}}">{{date .Date}}</time><a href="{{.URL}}">{{.Title}}</a></li>
 {{- end}}
 </ul>
 </section>
