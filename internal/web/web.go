@@ -350,7 +350,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	}
 	cats := s.site().Categories
 	top := cats[:min(homeCategories, len(cats))]
-	news := s.site().News[:min(5, len(s.site().News))]
+	news := s.site().News[:min(10, len(s.site().News))]
 	s.render(w, r, http.StatusOK, "home", page{Section: "home", Path: "~", Data: map[string]any{
 		"Projects":       s.site().Projects,
 		"News":           news,

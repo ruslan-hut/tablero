@@ -57,7 +57,7 @@ func TestRoutes(t *testing.T) {
 		current string
 		want    []string
 	}{
-		{"/", 200, "", []string{"$ ls -l ~/projects", `href="/projects/evsys/"`, "tail -n 5 news.log", "Поддержка", "5 файлов", "319 posts", "2007–2025", "14 projects"}},
+		{"/", 200, "", []string{"$ ls -l ~/projects", `href="/projects/evsys/"`, "tail -n 10 news.log", "Поддержка", "5 файлов", "319 posts", "2007–2025", "14 projects"}},
 		{"/projects/", 200, "/projects/", []string{"<h2>1c/ ", "<h2>platform/ ", "<h2>android/ ", `href="/projects/qrscan/"`, "active"}},
 		{"/projects/agent/", 200, "/projects/", []string{"cat ~/projects/agent/README.md", "Агент: загрузка изменений", "История разработки"}},
 		{"/projects/agentventa/", 200, "/projects/", []string{`class="gallery"`, `src="/media/projects/agentventa/menu.png"`, "play.google.com"}},
