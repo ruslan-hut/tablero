@@ -16,8 +16,8 @@ import (
 var keptFiles = map[int]string{
 	2:  "universal-ert/zagruzka_doc_excel.ert",
 	6:  "universal-ert/КонсольРегламентныхЗаданий.epf",
-	8:  "conf/1Cv8_5.cf",
-	10: "conf/1Cv8_25_2_0.cf",
+	8:  "conf/demo.cf",
+	10: "conf/simple.cf",
 }
 
 // testArchive is the stage 4 archive with stand-in contents, plus one public file.
@@ -63,7 +63,7 @@ func TestDownloadAccess(t *testing.T) {
 			t.Errorf("%s: %d %.80q, want %d with %q", path, res.StatusCode, body, w.code, w.body)
 		}
 	}
-	demo, full := "/files/conf/1Cv8_5.cf", "/files/conf/1Cv8_25_2_0.cf"
+	demo, full := "/files/conf/demo.cf", "/files/conf/simple.cf"
 
 	// Anonymous: the public file downloads, protected ones show the login-required page.
 	check(t, "/files/tools/readme.txt", want{200, "hello"})
@@ -78,7 +78,7 @@ func TestDownloadAccess(t *testing.T) {
 		t.Fatalf("login: %d %s", res.StatusCode, res.Header.Get("Location"))
 	}
 	res, body := e.get(t, demo)
-	if res.StatusCode != 200 || body != "content of conf/1Cv8_5.cf" {
+	if res.StatusCode != 200 || body != "content of conf/demo.cf" {
 		t.Fatalf("demo after login: %d %q", res.StatusCode, body)
 	}
 	if cd := res.Header.Get("Content-Disposition"); !strings.HasPrefix(cd, "attachment") || res.Header.Get("Cache-Control") != "private, no-store" {
@@ -88,24 +88,24 @@ func TestDownloadAccess(t *testing.T) {
 
 	// Special access.
 	e.db.SetAccessUntil(ctx, u.ID, time.Now().Add(24*time.Hour))
-	check(t, full, want{200, "content of conf/1Cv8_25_2_0.cf"})
+	check(t, full, want{200, "content of conf/simple.cf"})
 	// Expired.
 	e.db.SetAccessUntil(ctx, u.ID, time.Now().Add(-time.Second))
 	check(t, full, want{403, "нужен специальный доступ"})
 
 	dl, _ := e.db.Downloads(ctx, u.ID, "", 10)
-	if len(dl) != 2 || dl[0].File != "conf/1Cv8_25_2_0.cf" || dl[1].File != "conf/1Cv8_5.cf" {
+	if len(dl) != 2 || dl[0].File != "conf/simple.cf" || dl[1].File != "conf/demo.cf" {
 		t.Errorf("downloads log %+v", dl)
 	}
 
 	// Listing: links according to rights.
 	_, page := e.get(t, "/files/")
-	if !strings.Contains(page, `href="/files/conf/1Cv8_5.cf" download`) || strings.Contains(page, `href="/files/conf/1Cv8_25_2_0.cf" download`) {
+	if !strings.Contains(page, `href="/files/conf/demo.cf" download`) || strings.Contains(page, `href="/files/conf/simple.cf" download`) {
 		t.Error("/files/ links do not follow the rights")
 	}
 	// The project card shows its files.
-	_, card := e.get(t, "/projects/prostoy-uchet/")
-	if !strings.Contains(card, `href="/files/conf/1Cv8_5.cf" download`) || !strings.Contains(card, "[ нужен доступ ]") {
+	_, card := e.get(t, "/projects/simple/")
+	if !strings.Contains(card, `href="/files/conf/demo.cf" download`) || !strings.Contains(card, "[ нужен доступ ]") {
 		t.Error("no files block on the project page")
 	}
 }

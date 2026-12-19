@@ -200,7 +200,7 @@ func TestOtherOldAddresses(t *testing.T) {
 		{"/?m=200807", 301, "/2008/07/"},
 		{"/?utm_source=x", 200, ""},
 		{"/files/conf/1Cv8.cf", 410, ""},
-		{"/files/conf/1Cv8_5.cf", 403, ""}, // no accounts here; with login enabled it is 401, see TestDownloadAccess
+		{"/files/conf/demo.cf", 403, ""}, // no accounts here; with login enabled it is 401, see TestDownloadAccess
 		{"/files/tools/readme.txt", 200, ""},
 		{"/files/nope.zip", 404, ""},
 		{"/2008/07/07/", 301, "/2008/07/"},
@@ -359,16 +359,22 @@ func TestContentCSP(t *testing.T) {
 	}
 }
 
-// TestNoDeadFileLinks: content links to the archive only by file address; the old anchors
-// /files/#wpfb-N and #drainhole-N pointed at rows of files that are gone (stage 4).
+// TestNoDeadFileLinks: content links to the archive by file address or by the anchor of a kept
+// file's row on /files/ (#wpfb-N); anchors of files that are gone (stage 4) are dead.
 func TestNoDeadFileLinks(t *testing.T) {
 	srv := newSEOServer(t)
 	st := srv.site()
+	anchors := map[string]bool{}
+	for _, e := range srv.fileStore.List() {
+		anchors["#"+e.Anchor()] = true
+	}
 	re := regexp.MustCompile(`href="/files/([^"#]*)(#[^"]*)?"`)
 	check := func(where string, body template.HTML) {
 		for _, m := range re.FindAllStringSubmatch(string(body), -1) {
 			if m[2] != "" {
-				t.Errorf("%s: anchor link %s", where, m[0])
+				if m[1] != "" || !anchors[m[2]] {
+					t.Errorf("%s: dead anchor link %s", where, m[0])
+				}
 				continue
 			}
 			if m[1] == "" {

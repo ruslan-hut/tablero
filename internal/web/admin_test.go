@@ -180,7 +180,7 @@ func TestAdminUsers(t *testing.T) {
 	fresh, _ := e.db.CreateUser(ctx, state.User{Email: "fresh@example.test", PasswordHash: "x"})
 	off, _ := e.db.CreateUser(ctx, state.User{Email: "off@example.test", PasswordHash: "x", ConfirmedAt: now, Disabled: true})
 	e.db.TouchLogin(ctx, wp.ID, now)
-	e.db.LogDownload(ctx, wp.ID, "conf/1Cv8_25_2_0.cf", now)
+	e.db.LogDownload(ctx, wp.ID, "conf/simple.cf", now)
 	e.login(t)
 
 	for _, tt := range []struct {
@@ -209,7 +209,7 @@ func TestAdminUsers(t *testing.T) {
 		}
 	}
 	card := "/admin/users/" + strconv.FormatInt(wp.ID, 10) + "/"
-	if _, body := e.get(t, card); !strings.Contains(body, "conf/1Cv8_25_2_0.cf") || !strings.Contains(body, now.Format("2006-01-02 15:04")) {
+	if _, body := e.get(t, card); !strings.Contains(body, "conf/simple.cf") || !strings.Contains(body, now.Format("2006-01-02 15:04")) {
 		t.Error("card: no download or last sign-in")
 	}
 
@@ -287,7 +287,7 @@ func TestAdminFiles(t *testing.T) {
 	e.login(t)
 
 	_, body := e.get(t, "/admin/files/")
-	if !strings.Contains(body, "conf/1Cv8_25_2_0.cf") || !strings.Contains(body, "tools/readme.txt") {
+	if !strings.Contains(body, "conf/simple.cf") || !strings.Contains(body, "tools/readme.txt") {
 		t.Fatal("files list incomplete")
 	}
 
@@ -374,16 +374,16 @@ func TestAdminRenameFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.db.LogDownload(ctx, u.ID, "conf/1Cv8_5.cf", time.Now())
+	e.db.LogDownload(ctx, u.ID, "conf/demo.cf", time.Now())
 
-	old, to := "conf/1Cv8_5.cf", "conf/prostoy-uchet-demo.cf"
+	old, to := "conf/demo.cf", "conf/prostoy-uchet-demo.cf"
 	edit := "/admin/files/edit/?p=" + url.QueryEscape(old)
 	tests := []struct {
 		name, to string
 		code     int
 		body     string
 	}{
-		{"taken", "conf/1Cv8_25_2_0.cf", 400, "already in the archive"},
+		{"taken", "conf/simple.cf", 400, "already in the archive"},
 		{"bad path", "../x.cf", 400, "no dot segments"},
 		{"ok", to, 303, ""},
 	}
@@ -411,11 +411,11 @@ func TestAdminRenameFile(t *testing.T) {
 	if res.StatusCode != 301 || res.Header.Get("Location") != "/files/"+to {
 		t.Errorf("wpfb_dl: %d %s", res.StatusCode, res.Header.Get("Location"))
 	}
-	if _, card := e.get(t, "/projects/prostoy-uchet/"); !strings.Contains(card, "next=%2ffiles%2fconf%2fprostoy-uchet-demo.cf") {
+	if _, card := e.get(t, "/projects/simple/"); !strings.Contains(card, "next=%2ffiles%2fconf%2fprostoy-uchet-demo.cf") {
 		t.Error("project card does not follow the rename")
 	}
 	_, body := e.get(t, "/admin/files/edit/?p="+url.QueryEscape(to))
-	if !strings.Contains(body, "/files/"+old) || !strings.Contains(body, "projects/prostoy-uchet.md: files") || !strings.Contains(body, "mv@example.test") {
+	if !strings.Contains(body, "/files/"+old) || !strings.Contains(body, "projects/simple.md: files") || !strings.Contains(body, "mv@example.test") {
 		t.Errorf("card: no former path, its refs or the moved log")
 	}
 }

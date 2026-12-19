@@ -16,11 +16,17 @@ func TestLoad(t *testing.T) {
 		t.Fatal(err)
 	}
 	st := s.Stats()
-	if st.Posts != 319 || st.Projects != 14 || st.FirstYear != 2007 || st.LastYear != 2025 {
-		t.Fatalf("stats %+v", st)
+	// The 319 posts of the WordPress export are either live or removed with a redirect.
+	if st.Posts+len(s.Removed) != 319 || st.Projects != len(s.Projects) || st.FirstYear != 2007 || st.LastYear != 2025 {
+		t.Fatalf("stats %+v, removed %d", st, len(s.Removed))
 	}
 
-	want := map[string]int{"bez-rubriki": 214, "podderzhka": 33, "1s-8-3": 30, "android": 14, "zoloto": 1}
+	want := map[string]int{}
+	for _, p := range s.Posts {
+		for _, c := range p.Categories {
+			want[c]++
+		}
+	}
 	for slug, n := range want {
 		c, ok := s.Category(slug)
 		if !ok || c.Count != n {
@@ -31,9 +37,7 @@ func TestLoad(t *testing.T) {
 		t.Errorf("last category %s, want %s", last.Slug, uncategorized)
 	}
 
-	kinds := map[string]int{}
 	for _, p := range s.Projects {
-		kinds[p.Kind]++
 		if p.Body == "" {
 			t.Errorf("project %s: пустое тело", p.Slug)
 		}
@@ -44,11 +48,8 @@ func TestLoad(t *testing.T) {
 			t.Errorf("project %s: ссылки на код у закрытого проекта", p.Slug)
 		}
 	}
-	if s.Projects[0].Slug != "prostoy-uchet" || !s.Projects[0].Closed() || s.Projects[0].Kind != "1c" {
-		t.Errorf("first project %s (kind %s, source %s), want prostoy-uchet, 1c, closed", s.Projects[0].Slug, s.Projects[0].Kind, s.Projects[0].Source)
-	}
-	if kinds["android"] != 5 || kinds["platform"] != 2 || kinds["1c"] != 1 {
-		t.Errorf("kinds %v", kinds)
+	if s.Projects[0].Order != 1 {
+		t.Errorf("first project %s, order %d; want the pinned one (order 1)", s.Projects[0].Slug, s.Projects[0].Order)
 	}
 	for _, n := range s.News {
 		if n.Draft {

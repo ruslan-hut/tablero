@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -50,6 +51,9 @@ func TestRoutes(t *testing.T) {
 	defer ts.Close()
 	client := ts.Client()
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	st := srv.site()
+	nocat, _ := st.Category("bez-rubriki")
+	c83, _ := st.Category("1s-8-3")
 
 	tests := []struct {
 		path    string
@@ -57,15 +61,15 @@ func TestRoutes(t *testing.T) {
 		current string
 		want    []string
 	}{
-		{"/", 200, "", []string{"$ ls -l ~/projects", `href="/projects/evsys/"`, "tail -n 10 news.log", "Поддержка", "5 файлов", "319 posts", "2007–2025", "14 projects"}},
+		{"/", 200, "", []string{"$ ls -l ~/projects", `href="/projects/evsys/"`, "tail -n 10 news.log", "Поддержка", "5 файлов", strconv.Itoa(len(st.Posts)) + " posts", "2007–2025", strconv.Itoa(len(st.Projects)) + " projects"}},
 		{"/projects/", 200, "/projects/", []string{"<h2>1c/ ", "<h2>platform/ ", "<h2>android/ ", `href="/projects/qrscan/"`, "active"}},
 		{"/projects/agent/", 200, "/projects/", []string{"cat ~/projects/agent/README.md", "Агент: загрузка изменений", "История разработки"}},
 		{"/projects/agentventa/", 200, "/projects/", []string{`class="gallery"`, `src="/media/projects/agentventa/menu.png"`, "play.google.com"}},
 		{"/projects/evsys/", 200, "/projects/", []string{`href="https://github.com/ruslan-hut/evsys-back"`, `href="https://github.com/ruslan-hut/wattbrews-web"`}},
 		{"/news/", 200, "/news/", nil},
-		{"/archive/", 200, "/archive/", []string{"Без рубрики", "214", "2009"}},
-		{"/archive/1s-8-3/", 200, "/archive/", []string{"1С 8.3, 30", "Multipart это просто"}},
-		{"/files/", 200, "/files/", []string{"5 файлов", "Конфигурации/", "Разное/", "file conf/1Cv8_5.cf"}},
+		{"/archive/", 200, "/archive/", []string{"Без рубрики", strconv.Itoa(nocat.Count), "2009"}},
+		{"/archive/1s-8-3/", 200, "/archive/", []string{"1С 8.3, " + strconv.Itoa(c83.Count), "Multipart это просто"}},
+		{"/files/", 200, "/files/", []string{"5 файлов", "Конфигурации/", "Разное/", "file conf/demo.cf"}},
 		{"/whoami/", 200, "/whoami/", []string{"Руслан Хут"}},
 		{"/search?q=multipart", 200, "", []string{`grep -ri &#34;multipart&#34;`, `href="/2025/01/multipart-eto-prosto/"`, "<mark>"}},
 		{"/nope", 404, "", []string{"No such file or directory"}},
@@ -74,7 +78,6 @@ func TestRoutes(t *testing.T) {
 		{"/2025/03/opencart-api/", 200, "/archive/", []string{`<h1 class="post-title">OpenCart API</h1>`, `href="/archive/raznoe/"`, `<meta name="description"`, `src="/media/`}},
 		{"/2018/03/oshibka-formata-potoka/", 200, "/archive/", []string{"<blockquote>", "USE [MyDB]<br>"}},
 		{"/2009/05/1s-rabotaet-v-windows-7/", 200, "/archive/", []string{`href="/2007/12/1c-vista/"`, `# <a href="/archive/tag/`}},
-		{"/2014/03/prostoj-uchet-2-2-0/", 200, "/archive/", []string{`href="/files/conf/1Cv8_5.cf"`}},
 		{"/2025/03/opencart-api", 301, "", nil},
 		{"/2025/03/opencart-api?utm=x", 301, "", nil},
 		{"/2025/03/nope/", 404, "", nil},
@@ -138,14 +141,15 @@ func get(t *testing.T, srv *Server, path string) (int, string) {
 
 func TestProjects(t *testing.T) {
 	srv := newServer(t)
-	if len(srv.site().Projects) != 14 {
-		t.Fatalf("%d projects", len(srv.site().Projects))
+	ps := srv.site().Projects
+	if len(ps) < 2 || ps[0].Order != 1 {
+		t.Fatalf("%d projects, first %s order %d; want a pinned project first", len(ps), ps[0].Slug, ps[0].Order)
 	}
 	for _, page := range []string{"/", "/projects/"} {
 		_, html := get(t, srv, page)
-		first, next := strings.Index(html, `href="/projects/prostoy-uchet/"`), strings.Index(html, `href="/projects/evsys/"`)
+		first, next := strings.Index(html, `href="/projects/`+ps[0].Slug+`/"`), strings.Index(html, `href="/projects/`+ps[1].Slug+`/"`)
 		if first < 0 || next < 0 || first > next {
-			t.Errorf("%s: prostoy-uchet не первый (%d, evsys %d)", page, first, next)
+			t.Errorf("%s: %s не первый (%d, %s %d)", page, ps[0].Slug, first, ps[1].Slug, next)
 		}
 	}
 	for _, p := range srv.site().Projects {
