@@ -339,6 +339,10 @@ const homeCategories = 6
 
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "" {
+		if isBotQuery(r.URL.Query()) {
+			s.serveTarget(w, r, gone, true)
+			return
+		}
 		if t, ok := s.queryTarget(r.URL.Query()); ok {
 			s.serveTarget(w, r, t, false)
 			return
@@ -583,14 +587,24 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 // would conflict with /static/ and /media/), date archives and the old WordPress addresses.
 func (s *Server) fallback(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		if isBotPath(r.URL.Path) {
+		if isBotPath(r.URL.Path) || isBotQuery(r.URL.Query()) {
 			w.WriteHeader(http.StatusGone)
+			return
+		}
+		if r.URL.Path == "/" {
+			// POST / and OPTIONS / are scanners: the page exists, the method does not.
+			w.Header().Set("Allow", "GET, HEAD")
+			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
 		}
 		s.notFound(w, r)
 		return
 	}
 	p := r.URL.Path
+	if p == "/index.php" {
+		s.indexPHP(w, r)
+		return
+	}
 	if pg, ok := s.site().Page(p); ok {
 		s.page(w, r, pg)
 		return

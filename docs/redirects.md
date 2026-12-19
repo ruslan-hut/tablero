@@ -43,6 +43,8 @@ without special access the "no access" page (403); with rights, the file itself.
 | `/category/x/feed/` | 301 to `/archive/x/feed/` |
 | `/tag/x/`, `…/page/N/` | 301 to `/archive/tag/x/` |
 | `/tag/x/feed/` | 301 to `/archive/tag/x/feed/` |
+| `/index.php` | 301 to `/`; with a query — what `/?…` answers (a WordPress query straight to its target, else 301 to `/?…`) |
+| `/prostoi-uchet/`, `/prostoi-uchet` | 301 to `/projects/simple/` (old product page, not in urls.csv) |
 | `/feed/` | 200, RSS; `/feed/rss/`, `/feed/rss2/`, `/feed/atom/`, `/feed/rdf/`, `/comments/feed/` — 301 to `/feed/` |
 | `/?p=ID` | 301 to the post by `wp_id` (removed: to its `to`); page or attachment ids follow their rules |
 | `/?page_id=ID`, `/?attachment_id=ID` | the page / attachment rule |
@@ -57,7 +59,8 @@ without special access the "no access" page (403); with rights, the file itself.
 | `/files/<path>` of a kept file | the file under the access rules; without rights 401/403 with login links |
 | `/?wpfb_dl=ID` of a kept file | 301 to `/files/<path>` |
 | `/files/<dropped>`, `/?wpfb_dl=<dropped>`, `/download/<file>`, `/dl/…` | 410 |
-| `/wp-admin…`, `/wp-login.php`, `/xmlrpc.php`, `/wp-json/…`, `/wp-includes/…`, `wp-cron.php` etc. | 410, empty body; not counted in 404 statistics |
+| `/wp-admin…`, `/wp-login.php`, `/xmlrpc.php`, `/wp-json/…`, `/?rest_route=…`, `/wp-includes/…`, `wp-cron.php` etc. | 410, empty body; not counted in 404 statistics |
+| `POST /`, `OPTIONS /` and other methods but GET/HEAD on `/` | 405 with `Allow: GET, HEAD`; not counted in 404 statistics |
 | `/sitemap_index.xml`, `/wp-sitemap.xml` | 301 to `/sitemap.xml` |
 
 ## Removed posts

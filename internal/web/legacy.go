@@ -52,6 +52,12 @@ var pageRules = map[string]target{
 	"/opisanie/prostoi-uchet/":                                moved("/archive/prostoj-uchet/"),
 }
 
+// oldRules are old addresses outside docs/urls.csv that still get visits, see docs/redirects.md.
+var oldRules = map[string]target{
+	"/prostoi-uchet/": moved("/projects/simple/"),
+	"/prostoi-uchet":  moved("/projects/simple/"),
+}
+
 // legacyMap is docs/urls.csv indexed for the rules.
 type legacyMap struct {
 	pageByID   map[int]string
@@ -143,6 +149,23 @@ var (
 
 func isBotPath(p string) bool { return botRe.MatchString(p) }
 
+// isBotQuery is the WordPress REST API by query (/?rest_route=…), the same as /wp-json/.
+func isBotQuery(q url.Values) bool { return q.Has("rest_route") }
+
+// indexPHP answers the old front controller: a WordPress query resolves as on /?…, anything else
+// goes to / with its query.
+func (s *Server) indexPHP(w http.ResponseWriter, r *http.Request) {
+	u := "/"
+	if r.URL.RawQuery != "" {
+		if t, ok := s.queryTarget(r.URL.Query()); ok {
+			s.serveTarget(w, r, t, false)
+			return
+		}
+		u += "?" + r.URL.RawQuery
+	}
+	http.Redirect(w, r, u, http.StatusMovedPermanently)
+}
+
 // resolve maps a path (no query) to its target; ok is false for an unknown address.
 func (s *Server) resolve(p string) (target, bool) {
 	st := s.site()
@@ -158,6 +181,9 @@ func (s *Server) resolve(p string) (target, bool) {
 		return gone, true
 	}
 	if t, ok := pageRules[p]; ok {
+		return t, true
+	}
+	if t, ok := oldRules[p]; ok {
 		return t, true
 	}
 	if id, ok := legacyURLs.attach[p]; ok {

@@ -221,6 +221,15 @@ func TestOtherOldAddresses(t *testing.T) {
 		{"/about/privacy-policy/", 301, "/privacy/en/"},
 		{"/privacy", 301, "/privacy/"},
 		{"/privacy/de/", 404, ""},
+		{"/prostoi-uchet/", 301, "/projects/simple/"},
+		{"/prostoi-uchet", 301, "/projects/simple/"},
+		{"/index.php", 301, "/"},
+		{"/index.php?p=" + strconv.Itoa(post.ID), 301, post.OldPath()},
+		{"/index.php?s=1c+excel", 302, "/search?q=1c+excel"},
+		{"/index.php?page_id=2", 301, "/whoami/"},
+		{"/index.php?p=999999", 301, "/?p=999999"},
+		{"/index.php?utm_source=x", 301, "/?utm_source=x"},
+		{"/?rest_route=/batch/v1", 410, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.target, func(t *testing.T) {
@@ -240,6 +249,7 @@ func TestBotPaths(t *testing.T) {
 	for _, tt := range []struct{ method, path string }{
 		{"GET", "/wp-login.php"}, {"POST", "/wp-login.php"}, {"GET", "/wp-admin/"}, {"GET", "/wp-admin/admin-ajax.php"},
 		{"POST", "/xmlrpc.php"}, {"GET", "/wp-json/wp/v2/users"}, {"GET", "/wp-includes/js/jquery.js"},
+		{"POST", "/?rest_route=/batch/v1"}, {"GET", "/?rest_route=%2Fbatch%2Fv1"},
 	} {
 		t.Run(tt.method+tt.path, func(t *testing.T) {
 			rec := do(srv, tt.method, tt.path)
@@ -247,6 +257,25 @@ func TestBotPaths(t *testing.T) {
 				t.Errorf("code %d, body %d bytes; want 410 without body", rec.Code, rec.Body.Len())
 			}
 		})
+	}
+}
+
+// TestRootMethods: scanners POST to / every day; that is not a missing page.
+func TestRootMethods(t *testing.T) {
+	srv := newSEOServer(t)
+	for _, m := range []string{"POST", "OPTIONS", "PUT"} {
+		t.Run(m, func(t *testing.T) {
+			rec := do(srv, m, "/")
+			if rec.Code != http.StatusMethodNotAllowed || rec.Header().Get("Allow") != "GET, HEAD" {
+				t.Errorf("code %d, Allow %q; want 405 GET, HEAD", rec.Code, rec.Header().Get("Allow"))
+			}
+		})
+	}
+	if rec := do(srv, "POST", "/nope/"); rec.Code != http.StatusNotFound {
+		t.Errorf("POST /nope/ → %d, want 404", rec.Code)
+	}
+	if rec := do(srv, "HEAD", "/"); rec.Code != http.StatusOK {
+		t.Errorf("HEAD / → %d, want 200", rec.Code)
 	}
 }
 
